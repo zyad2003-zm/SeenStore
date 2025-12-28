@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Payment</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <h1>Test Payment Form</h1>
+    
+    <form id="payment-form">
+        <input type="text" id="card-number" value="4532015112830366" />
+        <input type="text" id="cvv" value="123" />
+        <input type="month" id="expiry-date" value="2025-12" />
+        <input type="text" id="card-name" value="Test User" />
+        <button type="submit">Pay Now</button>
+    </form>
+    
+    <div id="result"></div>
+    
+    <script>
+        $(document).ready(function() {
+            console.log("Page loaded");
+            
+            $('#payment-form').on('submit', function(e) {
+                e.preventDefault();
+                console.log("Form submitted!");
+                $('#result').html('<p style="color: green;">✅ Form submission works!</p>');
+            });
+            
+            console.log("Event listener attached");
+        });
+    </script>
+</body>
+</html>

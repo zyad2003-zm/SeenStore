@@ -1,0 +1,23 @@
+[
+    {
+        "id": 1,
+        "name": "zyad",
+        "email": "z@gmail.com",
+        "password": "$2y$10$kqdh1F9dvoP5u\/Mesb76qeinMK38y1mIKm.QOQAdWhZjnJDSflxkW",
+        "created_at": "2025-12-21 07:39:57"
+    },
+    {
+        "id": 2,
+        "name": "zyad",
+        "email": "j@gmail.com",
+        "password": "$2y$10$kWu8lIg7Q6ugo6uLy.RneulaOWw5lN9Y0oYKMGbi9Wija42gA\/nXC",
+        "created_at": "2025-12-21 07:46:21"
+    },
+    {
+        "id": 3,
+        "name": "mohamed",
+        "email": "mohamed@gmail.com",
+        "password": "$2y$10$BCUMX2cgZdgbDejH4BLNQOCGFnjTWWSf7kcLszsqEwSaNOsBXDrfi",
+        "created_at": "2025-12-21 08:14:00"
+    }
+]

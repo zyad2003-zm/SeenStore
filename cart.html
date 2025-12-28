@@ -1,0 +1,159 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!--
+    ⚠️ IMPORTANT: Open via http://localhost/seenstore/cart.html
+    NOT from file:///
+-->
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cart - Seen-Store</title>
+    <!-- Check if opened from file:// -->
+    <script>
+      if (window.location.protocol === 'file:') {
+        window.location.href = 'http://localhost/seenstore/cart.html';
+      }
+    </script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/cart.css" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="header-content">
+        <div class="logo">
+          <h1><a href="index.html" style="color: white; text-decoration: none;">Seen<span>Store</span></a></h1>
+        </div>
+        
+        <div class="search-container" style="display: none;">
+          <input type="text" id="search-input" placeholder="Search products..." />
+          <i class="fas fa-search"></i>
+        </div>
+        
+        <div class="header-actions">
+          <a href="products.html" class="header-link" data-page="products"><i class="fas fa-store"></i> Products</a>
+          <a href="about.html" class="header-link" data-page="about"><i class="fas fa-info-circle"></i> About</a>
+          <a href="contact.html" class="header-link" data-page="contact"><i class="fas fa-headset"></i> Contact</a>
+          <a href="login.html" class="header-link" data-page="login"><i class="fas fa-user"></i> Login / Register</a>
+  
+          <button class="cart-btn" id="cart-btn">
+            <i class="fas fa-shopping-cart"></i>
+            Cart (<span id="cart-count">0</span>)
+          </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="container">
+        <h1 style="margin-bottom: 2rem;"><i class="fas fa-shopping-cart"></i> Shopping Cart</h1>
+        <div id="cart-page-items"></div>
+        <div class="cart-total" style="margin-top: 2rem; padding: 1.5rem; background: white; border-radius: 10px;">
+          <p style="font-size: 1.5rem;">Total: <span id="cart-page-total">$0.00</span></p>
+        </div>
+        <a href="payment.html" class="btn-primary" style="margin-top: 1rem; text-decoration: none; display: inline-block;">
+          <i class="fas fa-credit-card"></i> Proceed to Checkout
+        </a>
+      </div>
+    </main>
+
+    <div id="notification-container"></div>
+
+    <script src="js/store.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/login.js"></script>
+    <script>
+      $(document).ready(function() {
+        if (typeof renderCart === 'function') renderCart();
+        renderCartPage();
+        if (typeof updateHeader === 'function') updateHeader();
+      });
+
+      function renderCartPage() {
+        const container = $('#cart-page-items');
+        const totalBox = $('#cart-page-total');
+        
+        container.empty();
+
+        if (CART.length === 0) {
+          container.html(`
+            <div class="empty-cart">
+              <i class="fas fa-shopping-cart"></i>
+              <h3>Your cart is empty</h3>
+              <p><a href="products.html" class="btn-primary" style="text-decoration: none; display: inline-block; width: auto; padding: 0.75rem 2rem;">Continue Shopping</a></p>
+            </div>
+          `);
+          totalBox.text('$0.00');
+          return;
+        }
+
+        const totalPrice = CART.reduce((a, c) => a + c.qty * c.price, 0);
+        totalBox.text(`$${totalPrice.toFixed(2)}`);
+
+        $.each(CART, function(i, item) {
+          const div = $(`
+            <div class="cart-page-item" style="background: white; border-radius: 10px; margin-bottom: 1rem;" data-item-id="${item.id}">
+              <div style="display: flex; align-items: center; gap: 1rem; flex: 1;">
+                <div class="item-image"><img src="${item.img}" alt="${item.name}" /></div>
+                <div class="item-details">
+                  <h5>${item.name}</h5>
+                  <p>$${item.price.toFixed(2)} × ${item.qty}</p>
+                  <div class="quantity-controls">
+                    <button class="qty-decrease" data-item-id="${item.id}">-</button>
+                    <span class="quantity-value">${item.qty}</span>
+                    <button class="qty-increase" data-item-id="${item.id}">+</button>
+                  </div>
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <p style="font-size: 1.2rem; font-weight: bold; color: #e74c3c;">$${(item.price * item.qty).toFixed(2)}</p>
+                <button class="remove-btn" data-item-id="${item.id}">
+                  <i class="fas fa-trash"></i> Remove
+                </button>
+              </div>
+            </div>
+          `);
+          container.append(div);
+        });
+      }
+
+      // Event delegation for cart page
+      $(document).on('click', '.qty-increase', function() {
+        const id = $(this).data('item-id');
+        const item = CART.find(i => i.id == id);
+        if (item) {
+          item.qty++;
+          saveCart();
+          if (typeof renderCart === 'function') renderCart();
+          renderCartPage();
+        }
+      });
+
+      $(document).on('click', '.qty-decrease', function() {
+        const id = $(this).data('item-id');
+        const item = CART.find(i => i.id == id);
+        if (item && item.qty > 1) {
+          item.qty--;
+          saveCart();
+          if (typeof renderCart === 'function') renderCart();
+          renderCartPage();
+        }
+      });
+
+      $(document).on('click', '.remove-btn', function() {
+        const id = $(this).data('item-id');
+        if (id) {
+          CART = CART.filter(i => i.id != id);
+          saveCart();
+          if (typeof renderCart === 'function') renderCart();
+          renderCartPage();
+        }
+      });
+    </script>
+  </body>
+</html>
+

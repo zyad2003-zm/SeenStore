@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SeenStore - Start Here</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            color: #333;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-width: 600px;
+        }
+        h1 { color: #667eea; margin-bottom: 20px; }
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #ffc107;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #28a745;
+        }
+        .link {
+            display: inline-block;
+            margin: 10px;
+            padding: 15px 30px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: transform 0.3s;
+        }
+        .link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .current-url {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        .error-url { color: red; }
+        .correct-url { color: green; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 SeenStore - Start Here</h1>
+        
+        <div id="url-check"></div>
+        
+        <div class="warning">
+            <strong>⚠️ Important:</strong><br>
+            You must access this site through <strong>http://localhost/</strong><br>
+            NOT by opening files directly from File System!
+        </div>
+        
+        <h2>Quick Links:</h2>
+        <a href="index.html" class="link">🏠 Homepage</a>
+        <a href="products.html" class="link">🛍️ Products</a>
+        <a href="login.html" class="link">🔐 Login</a>
+        <a href="debug.php" class="link">🔍 Debug</a>
+        
+        <h2 style="margin-top: 30px;">Setup Steps:</h2>
+        <ol style="text-align: left; display: inline-block;">
+            <li>Make sure XAMPP is running (Apache + MySQL)</li>
+            <li>Open: <code>http://localhost/seenstore/</code></li>
+            <li>Run: <a href="setup_database.php">setup_database.php</a></li>
+            <li>Check: <a href="debug.php">debug.php</a></li>
+        </ol>
+    </div>
+
+    <script>
+        const currentUrl = window.location.href;
+        const urlCheck = document.getElementById('url-check');
+        
+        if (currentUrl.startsWith('file://')) {
+            urlCheck.innerHTML = `
+                <div class="warning">
+                    <strong>❌ WRONG WAY!</strong><br>
+                    You're opening from File System:<br>
+                    <div class="current-url error-url">${currentUrl}</div>
+                    <strong>Please use:</strong><br>
+                    <div class="current-url correct-url">http://localhost/seenstore/START_HERE.html</div>
+                </div>
+            `;
+        } else if (currentUrl.includes('localhost') || currentUrl.includes('127.0.0.1')) {
+            urlCheck.innerHTML = `
+                <div class="success">
+                    <strong>✓ Correct!</strong><br>
+                    You're accessing via HTTP server:<br>
+                    <div class="current-url correct-url">${currentUrl}</div>
+                </div>
+            `;
+        } else {
+            urlCheck.innerHTML = `
+                <div class="warning">
+                    Current URL:<br>
+                    <div class="current-url">${currentUrl}</div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
+
+
+
+

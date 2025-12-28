@@ -1,0 +1,138 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!--
+    ⚠️ IMPORTANT: Open via http://localhost/seenstore/login.html
+    NOT from file:///
+-->
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Seen-Store</title>
+    <!-- Check if opened from file:// -->
+    <script>
+      if (window.location.protocol === 'file:') {
+        window.location.href = 'http://localhost/seenstore/login.html';
+      }
+    </script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/login.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="header-content">
+        <div class="logo">
+          <h1><a href="index.html" class="logo-link">Seen<span>Store</span></a></h1>
+        </div>
+        
+        <div class="search-container hidden">
+          <input type="text" id="search-input" placeholder="Search products..." />
+          <i class="fas fa-search"></i>
+        </div>
+        
+        <div class="header-actions">
+          <a href="products.html" class="header-link" data-page="products"><i class="fas fa-store"></i> Products</a>
+          <a href="about.html" class="header-link" data-page="about"><i class="fas fa-info-circle"></i> About</a>
+          <a href="contact.html" class="header-link" data-page="contact"><i class="fas fa-headset"></i> Contact</a>
+          <a href="login.html" class="header-link active-page" data-page="login"><i class="fas fa-user"></i> Login / Register</a>
+  
+          <button class="cart-btn" id="cart-btn">
+            <i class="fas fa-shopping-cart"></i>
+            Cart (<span id="cart-count">0</span>)
+          </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="container">
+        <section class="info-page auth-page" id="auth-page">
+          <div class="auth-tabs">
+            <button class="auth-tab-btn active" data-tab="login">Login</button>
+            <button class="auth-tab-btn" data-tab="register">Register</button>
+          </div>
+          
+          <form class="auth-form" id="login-form">
+            <h2><i class="fas fa-sign-in-alt"></i> Login</h2>
+            <div class="info-message warning">
+              <i class="fas fa-info-circle"></i> <strong>Note:</strong> You must register first before you can login
+            </div>
+            <div class="form-group">
+              <label for="login-email">Email</label>
+              <input type="email" id="login-email" placeholder="your-registered-email@example.com" required>
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <input type="password" id="login-password" placeholder="Your password" required>
+            </div>
+            <button type="submit" class="btn-primary">Login</button>
+            <p class="switch-link">Don't have an account? <a href="#" class="switch-tab-link" data-tab="register">Register here</a></p>
+          </form>
+
+          <form class="auth-form" id="register-form" style="display: none;">
+            <h2><i class="fas fa-user-plus"></i> Create Account</h2>
+            <div class="info-message success">
+              <i class="fas fa-info-circle"></i> <strong>Demo Mode:</strong> Registration is instant - just fill the form and you're ready to go!
+            </div>
+            <div class="form-group">
+              <label for="register-name">Full Name</label>
+              <input type="text" id="register-name" placeholder="Your Name" required>
+            </div>
+            <div class="form-group">
+              <label for="register-email">Email</label>
+              <input type="email" id="register-email" placeholder="your-email@example.com" required>
+            </div>
+            <div class="form-group">
+              <label for="register-password">Password</label>
+              <input type="password" id="register-password" placeholder="Minimum 6 characters" minlength="6" required>
+            </div>
+            <div class="form-group">
+              <label for="confirm-password">Confirm Password</label>
+              <input type="password" id="confirm-password" placeholder="Confirm your password" minlength="6" required>
+            </div>
+            <button type="submit" class="btn-primary">Register</button>
+            <p class="switch-link">Already have an account? <a href="#" class="switch-tab-link" data-tab="login">Login here</a></p>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <div id="notification-container"></div>
+
+    <script src="js/store.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/login.js"></script>
+    <script>
+      $(document).ready(function() {
+        if (typeof updateHeader === 'function') updateHeader();
+        
+        $('.auth-tab-btn').on('click', function(e) {
+          e.preventDefault();
+          const tab = $(this).data('tab');
+          if (typeof switchTab === 'function') switchTab(tab);
+        });
+
+        // Switch tab links
+        $('.switch-tab-link').on('click', function(e) {
+          e.preventDefault();
+          const tab = $(this).data('tab');
+          if (typeof switchTab === 'function') switchTab(tab);
+        });
+
+        $('#login-form').on('submit', function(e) {
+          if (typeof handleLogin === 'function') handleLogin(e);
+        });
+
+        $('#register-form').on('submit', function(e) {
+          if (typeof handleRegister === 'function') handleRegister(e);
+        });
+      });
+    </script>
+  </body>
+</html>
+

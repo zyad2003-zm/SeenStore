@@ -1,0 +1,291 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!--
+    ⚠️ IMPORTANT: Open via http://localhost/seenstore/payment.html
+    NOT from file:///
+-->
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payment - Seen-Store</title>
+    <!-- Check if opened from file:// -->
+    <script>
+      if (window.location.protocol === 'file:') {
+        window.location.href = 'http://localhost/seenstore/payment.html';
+      }
+    </script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/cart.css" />
+    <link rel="stylesheet" href="css/payment.css" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="header-content">
+        <div class="logo">
+          <h1><a href="index.html" style="color: white; text-decoration: none;">Seen<span>Store</span></a></h1>
+        </div>
+        
+        <div class="search-container" style="display: none;">
+          <input type="text" id="search-input" placeholder="Search products..." />
+          <i class="fas fa-search"></i>
+        </div>
+        
+        <div class="header-actions">
+          <a href="products.html" class="header-link" data-page="products"><i class="fas fa-store"></i> Products</a>
+          <a href="about.html" class="header-link" data-page="about"><i class="fas fa-info-circle"></i> About</a>
+          <a href="contact.html" class="header-link" data-page="contact"><i class="fas fa-headset"></i> Contact</a>
+          <a href="login.html" class="header-link" data-page="login"><i class="fas fa-user"></i> Login / Register</a>
+  
+          <button class="cart-btn" id="cart-btn">
+            <i class="fas fa-shopping-cart"></i>
+            Cart (<span id="cart-count">0</span>)
+          </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="container">
+        <div style="max-width: 600px; margin: 0 auto;">
+          <h1 style="margin-bottom: 2rem;"><i class="fas fa-credit-card"></i> Payment Details</h1>
+          
+          <div class="order-summary">
+            <h3>Order Summary</h3>
+            <div id="order-items-page"></div>
+            <div class="summary-total">
+              <span>Total Amount:</span>
+              <span id="order-total-page">$0.00</span>
+            </div>
+          </div>
+          
+          <form class="payment-form" id="payment-form-page">
+            <div class="payment-methods">
+              <label class="payment-option">
+                <input type="radio" name="payment" value="credit-card" checked />
+                <i class="fas fa-credit-card"></i>
+                <span>Credit Card</span>
+              </label>
+              
+              <label class="payment-option">
+                <input type="radio" name="payment" value="paypal" />
+                <i class="fab fa-paypal"></i>
+                <span>PayPal</span>
+              </label>
+            </div>
+            
+            <div class="card-details" id="credit-card-fields-page">
+              <div class="form-group">
+                <label for="card-number-page">Card Number</label>
+                <input 
+                  type="text" 
+                  id="card-number-page" 
+                  placeholder="1234 5678 9012 3456"
+                  pattern="[0-9\s]{13,19}"
+                  maxlength="19"
+                  required
+                />
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="expiry-date-page">Expiry Date</label>
+                  <input 
+                    type="month" 
+                    id="expiry-date-page" 
+                    required
+                  />
+                </div>
+                
+                <div class="form-group">
+                  <label for="cvv-page">CVV</label>
+                  <input 
+                    type="text" 
+                    id="cvv-page" 
+                    placeholder="123"
+                    pattern="[0-9]{3,4}"
+                    maxlength="4"
+                    required
+                  />
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label for="card-name-page">Card Holder Name</label>
+                <input 
+                  type="text" 
+                  id="card-name-page" 
+                  placeholder="John Doe"
+                  required
+                />
+              </div>
+            </div>
+            
+            <div class="paypal-details" id="paypal-fields-page" style="display: none;">
+              <div class="form-group">
+                <label for="paypal-email-page">
+                  <i class="fas fa-envelope"></i> PayPal Email Address
+                </label>
+                <input 
+                  type="email" 
+                  id="paypal-email-page" 
+                  placeholder="your-email@example.com"
+                />
+              </div>
+              <p class="payment-note">
+                <i class="fas fa-info-circle"></i> You will be redirected to PayPal to complete your payment.
+              </p>
+            </div>
+            
+            <button type="submit" class="btn-primary">
+              <i class="fas fa-lock"></i> Pay Now
+            </button>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <div class="modal" id="success-modal">
+      <div class="modal-content success">
+        <i class="fas fa-check-circle"></i>
+        <h2>Payment Successful!</h2>
+        <p>Thank you for your purchase. Your order has been confirmed.</p>
+        <p class="order-id">Order ID: <span id="order-id">#SEEN-123456</span></p>
+        <a href="products.html" class="btn-primary" style="text-decoration: none; display: inline-block;">
+          Continue Shopping
+        </a>
+      </div>
+    </div>
+
+    <div class="loading-overlay" id="loading-overlay">
+      <div class="spinner"></div>
+      <p>Processing...</p>
+    </div>
+
+    <div id="notification-container"></div>
+
+    <script src="js/store.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/payment.js"></script>
+    <script src="js/login.js"></script>
+    <script>
+      $(document).ready(function() {
+        if (typeof renderCart === 'function') renderCart();
+        if (typeof updateHeader === 'function') updateHeader();
+        fillOrderSummaryPage();
+        
+        $('input[name="payment"]').on('change', function() {
+          chosenPayment = $(this).val();
+          togglePaymentFieldsPage();
+        });
+
+        $('#card-number-page').on('input', function() {
+          if (typeof formatCardNumber === 'function') formatCardNumber(this);
+        });
+
+        $('#payment-form-page').on('submit', function(e) {
+          e.preventDefault();
+          submitPaymentPage();
+        });
+      });
+
+      function fillOrderSummaryPage() {
+        const box = $('#order-items-page');
+        const total = $('#order-total-page');
+        box.empty();
+
+        let t = 0;
+        $.each(CART, function(i, item) {
+          const sum = item.price * item.qty;
+          t += sum;
+          box.append(`<div class="order-item"><span>${item.name} x${item.qty}</span><span>$${sum.toFixed(2)}</span></div>`);
+        });
+
+        total.text(`$${t.toFixed(2)}`);
+      }
+
+      function togglePaymentFieldsPage() {
+        $('#credit-card-fields-page, #paypal-fields-page').hide();
+        $('#credit-card-fields-page input, #paypal-fields-page input').prop('required', false);
+
+        if (chosenPayment === "credit-card") {
+          $('#credit-card-fields-page').show();
+          $('#credit-card-fields-page input').prop('required', true);
+        } else if (chosenPayment === "paypal") {
+          $('#paypal-fields-page').show();
+          $('#paypal-email-page').prop('required', true);
+        }
+      }
+
+      function submitPaymentPage() {
+        // Clear previous errors
+        if (typeof clearValidationError === 'function') {
+          clearValidationError('#card-number-page');
+          clearValidationError('#cvv-page');
+          clearValidationError('#expiry-date-page');
+          clearValidationError('#card-name-page');
+          clearValidationError('#paypal-email-page');
+        }
+
+        // Client-side validation
+        let validation;
+        if (typeof validatePaymentForm === 'function') {
+          const formData = {
+            paymentMethod: chosenPayment,
+            cardNumber: $('#card-number-page').val(),
+            cvv: $('#cvv-page').val(),
+            expiryDate: $('#expiry-date-page').val(),
+            cardName: $('#card-name-page').val(),
+            paypalEmail: $('#paypal-email-page').val()
+          };
+          
+          validation = validatePaymentForm(formData);
+          
+          if (!validation.valid) {
+            validation.errors.forEach(function(error) {
+              const fieldId = error.field === 'card-number' ? 'card-number-page' :
+                             error.field === 'cvv' ? 'cvv-page' :
+                             error.field === 'expiry-date' ? 'expiry-date-page' :
+                             error.field === 'card-name' ? 'card-name-page' :
+                             error.field === 'paypal-email' ? 'paypal-email-page' : error.field + '-page';
+              if (typeof showValidationError === 'function') {
+                showValidationError('#' + fieldId, error.message);
+              } else {
+                notify(error.message, "error");
+              }
+            });
+            return;
+          }
+        } else {
+          // Fallback validation
+          if (chosenPayment === "credit-card" && $('#card-number-page').val().replace(/\s/g, '').length !== 16) {
+            notify("Invalid Card Number", "error");
+            return;
+          }
+        }
+
+        $('#loading-overlay').addClass('active');
+
+        setTimeout(() => {
+          $('#loading-overlay').removeClass('active');
+          
+          const orderId = '#SEEN-' + Math.floor(Math.random() * 1000000);
+          $('#order-id').text(orderId);
+          
+          $('#success-modal').addClass('active');
+
+          CART = [];
+          saveCart();
+          if (typeof renderCart === 'function') renderCart();
+          $('#payment-form-page')[0].reset();
+        }, 2000);
+      }
+    </script>
+  </body>
+</html>
+

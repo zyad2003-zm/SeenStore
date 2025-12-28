@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test AJAX</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .result { margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 5px; }
+        .success { background: #d4edda; color: green; }
+        .error { background: #f8d7da; color: red; }
+        pre { background: white; padding: 10px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>AJAX Test</h1>
+    <button id="test-btn">Test get_products.php</button>
+    <div id="result"></div>
+
+    <script>
+        $('#test-btn').click(function() {
+            $('#result').html('<p>Testing...</p>');
+            
+            $.ajax({
+                url: 'get_products.php',
+                type: 'GET',
+                dataType: 'json',
+                success: function(data) {
+                    console.log("Success:", data);
+                    $('#result').html(
+                        '<div class="result success">' +
+                        '<h3>✓ Success!</h3>' +
+                        '<p>Response type: ' + typeof data + '</p>' +
+                        '<p>Is Array: ' + Array.isArray(data) + '</p>' +
+                        '<p>Items count: ' + (Array.isArray(data) ? data.length : 'N/A') + '</p>' +
+                        '<pre>' + JSON.stringify(data, null, 2).substring(0, 1000) + '</pre>' +
+                        '</div>'
+                    );
+                },
+                error: function(xhr, status, error) {
+                    console.error("Error:", xhr, status, error);
+                    $('#result').html(
+                        '<div class="result error">' +
+                        '<h3>✗ Error!</h3>' +
+                        '<p>Status: ' + status + '</p>' +
+                        '<p>Error: ' + error + '</p>' +
+                        '<p>HTTP Code: ' + xhr.status + '</p>' +
+                        '<p>Response: ' + xhr.responseText.substring(0, 500) + '</p>' +
+                        '</div>'
+                    );
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
+
+
+
