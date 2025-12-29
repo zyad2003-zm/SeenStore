@@ -41,16 +41,12 @@
 /* Order Actions */
 .order-actions {
   margin: 20px 0;
+  text-align: center;
 }
 
-.btn-secondary {
-  background: #6c757d;
-  margin-left: 10px;
-  text-decoration: none;
-}
-
-.btn-secondary:hover {
-  background: #5a6268;
+.order-actions button {
+  width: 200px;
+  text-align: center;
 }
 
 /* ========================

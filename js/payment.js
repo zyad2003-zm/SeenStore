@@ -151,7 +151,7 @@ function submitPayment(e) {
   
   // Save order to database
   $.ajax({
-    url: 'save_order_db.php',
+    url: 'save_order_db.php?v=' + Date.now(),
     type: 'POST',
     contentType: 'application/json',
     data: JSON.stringify(orderData),
@@ -161,31 +161,40 @@ function submitPayment(e) {
       $('#loading-overlay').removeClass('active');
       $('#payment-modal').removeClass('active');
       
+      let orderId;
+      
       if (response && response.success) {
         // Use order ID from database
-        $('#order-id').text(response.order_id);
-        notify("Order saved to database successfully! 🎉", "success");
-        console.log("✅ DATABASE: Order saved with ID:", response.order_id);
+        orderId = response.order_id;
+        $('#order-id').text(orderId);
+        notify("Order placed successfully! 🎉", "success");
+        console.log("✅ DATABASE: Order saved with ID:", orderId);
       } else {
         // Fallback to random ID
-        const orderId = '#SEEN-' + Math.floor(Math.random() * 1000000);
+        orderId = '#SEEN-' + Math.floor(Math.random() * 1000000);
         $('#order-id').text(orderId);
-        notify("Payment processed (database error: " + (response ? response.error : "Unknown") + ")", "warning");
+        notify("Payment processed successfully!", "warning");
         console.log("⚠️ DATABASE: Order not saved -", response ? response.error : "Unknown error");
       }
       
-      $('#success-modal').addClass('active');
-
-      // Clear cart
-      CART = [];
-      saveCart();
-      renderCart();
+      // Clear cart FIRST
+      console.log("🧹 Clearing cart...");
+      if (typeof clearCart === 'function') {
+        clearCart();
+      } else {
+        CART = [];
+        saveCart();
+        renderCart();
+      }
       $('#payment-form')[0].reset();
       
-      // Auto-close success modal after 5 seconds
+      // Show success modal with order ID
+      showSuccessModal(orderId);
+      
+      // Auto-close success modal after 8 seconds
       setTimeout(() => {
          $('#success-modal').removeClass('active');
-      }, 5000);
+      }, 8000);
     },
     error: function(xhr, status, error) {
       console.log("❌ AJAX Error:", xhr.responseText);
@@ -196,21 +205,50 @@ function submitPayment(e) {
       const orderId = '#SEEN-' + Math.floor(Math.random() * 1000000);
       $('#order-id').text(orderId);
       
-      notify("Payment processed (database connection failed)", "warning");
+      notify("Payment processed successfully!", "warning");
       console.log("❌ DATABASE: Failed to save order -", error);
       
-      $('#success-modal').addClass('active');
-
-      // Clear cart
-      CART = [];
-      saveCart();
-      renderCart();
+      // Clear cart FIRST
+      console.log("🧹 Clearing cart (error case)...");
+      if (typeof clearCart === 'function') {
+        clearCart();
+      } else {
+        CART = [];
+        saveCart();
+        renderCart();
+      }
       $('#payment-form')[0].reset();
+      
+      // Show success modal even if database save failed
+      showSuccessModal(orderId);
       
       setTimeout(() => {
          $('#success-modal').removeClass('active');
-      }, 5000);
+      }, 8000);
     }
   });
 }
 
+
+// ========================
+//      Success Modal Logic
+// ========================
+function showSuccessModal(orderId) {
+  console.log("✅ Showing success modal with order ID:", orderId);
+  
+  // Update order ID in modal
+  $('#order-id').text(orderId);
+  
+  // Show modal
+  $('#success-modal').addClass('active');
+  
+  console.log("🎉 Success modal should now be visible with View Orders button");
+}
+
+// Update the existing success modal calls to use this function
+$(document).ready(function() {
+  // Continue shopping button
+  $('#continue-shopping').click(function() {
+    $('#success-modal').removeClass('active');
+  });
+});

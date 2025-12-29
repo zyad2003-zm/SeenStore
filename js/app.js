@@ -13,7 +13,7 @@ $(document).ready(function() {
   $('#category-filter').show();
   $('#search-input').show();
   
-  // 2. جلب المنتجات من السيرفر (دائماً)
+  // 2. Load products from server (always)
   console.log("Loading products...");
   if (typeof loadProducts === 'function') {
     loadProducts();
@@ -37,7 +37,7 @@ $(document).ready(function() {
           }
         } else {
           console.warn("No products found or empty array");
-          $('#products-container').html('<div style="text-align:center; padding:50px;"><p>No products available. Please check database.</p></div>');
+          $('#products-container').html('<div style="text-align:center; padding:50px;"><p>No products available at the moment.</p></div>');
         }
       },
       error: function(xhr, status, error) {
@@ -47,14 +47,14 @@ $(document).ready(function() {
     });
   }
 
-  // 3. التحقق من حالة الدخول
+  // 3. Check login status
   if (isLoggedIn) {
     console.log("User is logged in as:", currentUser?.name);
   } else {
     console.log("User not logged in");
   }
 
-  // 4. تهيئة السلة والهيدر
+  // 4. Initialize cart and header
   if (typeof renderCart === 'function') {
     renderCart();
   } else {
@@ -213,11 +213,6 @@ function initEvents() {
     $('#success-modal').removeClass('active');
   });
 
-  // Logout Button (Delegation)
-  $(document).on('click', '.logout-btn', function() {
-    if (typeof handleLogout === 'function') handleLogout();
-  });
-
   // Auth Tabs (Login/Register Switch)
   $('.auth-tab-btn').on('click', function(e) {
     e.preventDefault();
@@ -246,6 +241,9 @@ function initEvents() {
 //      Page/View Management
 // ========================
 function showPage(page) {
+  console.log("showPage called with:", page);
+  
+  // Hide all pages first
   $('#products-page, #about-page, #contact-page, #auth-page').hide();
   $('#category-filter').hide();
   $('#search-input').hide();
@@ -256,23 +254,26 @@ function showPage(page) {
   $(`.header-link[data-page="${page}"]`).addClass('active-page');
 
   if (page === "products") {
-    // Allow viewing products without login, but show warning for cart
-    $('#products-page').fadeIn();
+    console.log("Showing products page");
+    $('#products-page').removeClass('hidden').show();
     $('#category-filter').css('display', 'flex');
     $('#search-input').show();
     
-    if (STORE_ITEMS.length === 0 && typeof loadProducts === 'function') {
+    if (typeof STORE_ITEMS !== 'undefined' && STORE_ITEMS.length === 0 && typeof loadProducts === 'function') {
       loadProducts();
     } else if (typeof renderProducts === 'function') {
       renderProducts();
     }
 
   } else if (page === "about") {
-    $('#about-page').fadeIn();
+    console.log("Showing about page");
+    $('#about-page').removeClass('hidden').show();
   } else if (page === "contact") {
-    $('#contact-page').fadeIn();
+    console.log("Showing contact page");
+    $('#contact-page').removeClass('hidden').show();
   } else if (page === "login") {
-    $('#auth-page').fadeIn();
+    console.log("Showing login page");
+    $('#auth-page').removeClass('hidden').show();
     if (typeof switchTab === 'function') switchTab('login');
   }
 }
@@ -297,9 +298,9 @@ function checkFileProtocol() {
         text-align: center;
         font-family: Arial, sans-serif;
       ">
-        <h1 style="color: red; margin-bottom: 20px;">⚠️ خطأ في طريقة الفتح!</h1>
-        <p style="font-size: 18px; margin: 20px 0;">أنت تفتح الملف مباشرة من File System.</p>
-        <p style="font-size: 18px; margin: 20px 0;">يجب فتح الموقع من خلال HTTP Server:</p>
+        <h1 style="color: red; margin-bottom: 20px;">⚠️ File Opening Error!</h1>
+        <p style="font-size: 18px; margin: 20px 0;">You are opening the file directly from File System.</p>
+        <p style="font-size: 18px; margin: 20px 0;">Please open the website through HTTP Server:</p>
         <p style="font-size: 24px; color: blue; margin: 30px 0;">
           <strong>http://localhost/seenstore/index.html</strong>
         </p>
@@ -311,10 +312,10 @@ function checkFileProtocol() {
             text-decoration: none;
             border-radius: 8px;
             font-size: 18px;
-          ">افتح من هنا</a>
+          ">Open from here</a>
         </p>
         <p style="color: #666;">
-          أو افتح: <a href="http://localhost/seenstore/START_HERE.html">START_HERE.html</a>
+          Or open: <a href="http://localhost/seenstore/START_HERE.html">START_HERE.html</a>
         </p>
       </div>
     `);
@@ -323,3 +324,41 @@ function checkFileProtocol() {
     throw new Error("File opened from file:// - Please use http://localhost/");
   }
 }
+// ========================
+//      Navigation Event Listeners
+// ========================
+$(document).ready(function() {
+  console.log("Navigation event listeners initialized");
+  
+  // Handle navigation clicks
+  $('.header-link[data-page]').click(function(e) {
+    e.preventDefault();
+    const page = $(this).data('page');
+    console.log("Navigation clicked:", page);
+    
+    // Update URL hash
+    window.location.hash = page;
+    
+    if (page && typeof showPage === 'function') {
+      showPage(page);
+    }
+  });
+  
+  // Handle direct navigation from URL hash
+  function handleHashNavigation() {
+    const hash = window.location.hash.substring(1);
+    console.log("Hash navigation:", hash);
+    if (hash && ['products', 'about', 'contact', 'login'].includes(hash)) {
+      showPage(hash);
+    } else {
+      // Default to products page
+      showPage('products');
+    }
+  }
+  
+  // Listen for hash changes
+  $(window).on('hashchange', handleHashNavigation);
+  
+  // Handle initial hash on page load
+  setTimeout(handleHashNavigation, 100);
+});

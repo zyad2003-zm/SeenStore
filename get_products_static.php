@@ -71,35 +71,36 @@ $products = [
     [
         'id' => 9,
         'name' => 'Blender',
-        'description' => 'Professional blender for smoothies and more',
-        'price' => 89.99,
+        'description' => '1500W professional blender',
+        'price' => 79.99,
         'image' => 'assets/Blender.jpg',
         'category' => 'home'
     ],
     [
         'id' => 10,
-        'name' => 'Dumbbell Set',
-        'description' => 'Adjustable dumbbell set for home workouts',
-        'price' => 249.99,
-        'image' => 'assets/Dumbbell Set.jpg',
-        'category' => 'sports'
+        'name' => 'Yoga Mat',
+        'description' => 'Eco-friendly non-slip yoga mat',
+        'price' => 29.99,
+        'image' => 'assets/Yoga Mat.jpg',
+        'category' => 'home'
     ],
     [
         'id' => 11,
-        'name' => 'Yoga Mat',
-        'description' => 'Premium yoga mat with non-slip surface',
-        'price' => 49.99,
-        'image' => 'assets/Yoga Mat.jpg',
+        'name' => 'Dumbbell Set',
+        'description' => 'Adjustable dumbbells set',
+        'price' => 149.99,
+        'image' => 'assets/Dumbbell Set.jpg',
         'category' => 'sports'
     ],
     [
         'id' => 12,
         'name' => 'Cycling Helmet',
-        'description' => 'Safety-certified cycling helmet',
-        'price' => 79.99,
+        'description' => 'Ventilated cycling helmet',
+        'price' => 80.00,
         'image' => 'assets/Cycling Helmet.jpg',
         'category' => 'sports'
-    ]
+    ],
+    
 ];
 
 echo json_encode($products, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);

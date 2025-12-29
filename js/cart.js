@@ -99,3 +99,15 @@ function toggleCart() {
   $('#cart-sidebar').toggleClass('active');
 }
 
+function clearCart() {
+  console.log("🧹 Clearing cart completely...");
+  CART = [];
+  saveCart();
+  renderCart();
+  console.log("✅ Cart cleared successfully");
+}
+
+function saveCart() {
+  localStorage.setItem("CART", JSON.stringify(CART));
+}
+

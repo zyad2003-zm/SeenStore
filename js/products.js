@@ -66,7 +66,7 @@ function loadStaticProducts() {
           // Empty array - no products
           console.warn("Static products array is empty");
           STORE_ITEMS = [];
-          container.html('<div style="width:100%; text-align:center; padding:50px; color:#666;"><i class="fas fa-box-open" style="font-size:3rem; color:#ddd; margin-bottom:1rem;"></i><h3>No products available</h3><p>Both database and static data are empty.</p><p><a href="setup_database.php" style="color:#3498db; text-decoration:underline;">Click here to add products</a></p></div>');
+          container.html('<div style="width:100%; text-align:center; padding:50px; color:#666;"><i class="fas fa-box-open" style="font-size:3rem; color:#ddd; margin-bottom:1rem;"></i><h3>No products available</h3><p>We\'re currently updating our inventory.</p><p><a href="index.html" style="color:#3498db; text-decoration:underline;">Refresh page</a></p></div>');
         }
       } else if (data && data.error) {
         // Error from server
@@ -88,7 +88,7 @@ function loadStaticProducts() {
         statusCode: xhr.status
       });
       
-      let errorMsg = 'Failed to load products from both database and static sources. ';
+      let errorMsg = 'Unable to load products at the moment. Please try again later.';
       
       if (xhr.status === 0) {
         errorMsg += 'Server is not running. Please start XAMPP Apache.';

@@ -1,5 +1,58 @@
 <?php
-// View orders from database
+// ADMIN ONLY - View all orders from database
+// This file should only be accessible by administrators
+
+// Simple admin authentication (in production, use proper authentication)
+session_start();
+
+// Check if admin is logged in (you can implement proper admin authentication)
+$admin_password = "admin123"; // Change this to a secure password
+$is_admin_authenticated = isset($_SESSION['admin_authenticated']) && $_SESSION['admin_authenticated'] === true;
+
+// Handle admin login
+if (isset($_POST['admin_password'])) {
+    if ($_POST['admin_password'] === $admin_password) {
+        $_SESSION['admin_authenticated'] = true;
+        $is_admin_authenticated = true;
+    } else {
+        $login_error = "Invalid admin password!";
+    }
+}
+
+// Handle admin logout
+if (isset($_GET['logout'])) {
+    unset($_SESSION['admin_authenticated']);
+    $is_admin_authenticated = false;
+}
+
+// Show login form if not authenticated
+if (!$is_admin_authenticated) {
+    echo "<!DOCTYPE html><html><head><title>Admin Login - SeenStore</title>";
+    echo "<style>body{font-family:Arial;background:#f5f5f5;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;}";
+    echo ".login-box{background:white;padding:30px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.1);text-align:center;}";
+    echo ".error{color:red;margin:10px 0;}</style></head><body>";
+    echo "<div class='login-box'>";
+    echo "<h2>🔐 Admin Access Required</h2>";
+    echo "<p>This page contains sensitive customer data and is restricted to administrators only.</p>";
+    if (isset($login_error)) {
+        echo "<p class='error'>❌ $login_error</p>";
+    }
+    echo "<form method='POST'>";
+    echo "<input type='password' name='admin_password' placeholder='Admin Password' required style='padding:10px;margin:10px;border:1px solid #ddd;border-radius:5px;'><br>";
+    echo "<button type='submit' style='background:#667eea;color:white;padding:10px 20px;border:none;border-radius:5px;cursor:pointer;'>Login</button>";
+    echo "</form>";
+    echo "<p><a href='index.html' style='color:#667eea;'>← Back to Store</a></p>";
+    echo "</div></body></html>";
+    exit;
+}
+
+// If authenticated, show the admin warning
+echo "<div style='background:#ff6b6b;color:white;padding:10px;text-align:center;margin-bottom:20px;'>";
+echo "⚠️ <strong>ADMIN MODE:</strong> You are viewing sensitive customer data. Handle with care!";
+echo " <a href='?logout=1' style='color:white;text-decoration:underline;margin-left:20px;'>Logout</a>";
+echo "</div>";
+
+// Original view orders code continues below...
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
